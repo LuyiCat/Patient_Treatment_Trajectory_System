@@ -1,0 +1,16 @@
+.git
+.venv
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.research
+.idea
+.screenshots
+交付资料
+*.zip
+dataset
+var
+frontend/node_modules
+frontend/dist
+*.log
+.DS_Store

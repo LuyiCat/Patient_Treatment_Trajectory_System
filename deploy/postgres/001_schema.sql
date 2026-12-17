@@ -1,0 +1,22 @@
+-- This file runs on an empty PostgreSQL data directory BEFORE the API creates
+-- the SQLAlchemy schema. Do not reference application tables here.
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+
+-- After `python scripts/load_database.py`, the ORM creates the primary indexes.
+-- For large production datasets, review EXPLAIN (ANALYZE, BUFFERS) and add
+-- partitions / concurrent indexes during a controlled migration.
+--
+-- Production RLS outline (dedicated non-owner role required):
+-- ALTER TABLE event_unified ENABLE ROW LEVEL SECURITY;
+-- ALTER TABLE event_unified FORCE ROW LEVEL SECURITY;
+-- CREATE POLICY event_patient_policy ON event_unified FOR SELECT TO app_reader
+-- USING (EXISTS (
+--   SELECT 1 FROM patient_grant g
+--   WHERE g.patient_id = event_unified.patient_id
+--     AND g.subject_id = current_setting('app.sub', true)
+--     AND g.purpose = current_setting('app.purpose', true)
+--     AND (g.valid_until IS NULL OR g.valid_until > now())
+-- ));
+-- In each request transaction:
+-- SELECT set_config('app.sub', :subject, true);
+-- SELECT set_config('app.purpose', :purpose, true);

@@ -1,0 +1,48 @@
+# Python 与本地虚拟环境
+.venv/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Node 与构建产物
+node_modules/
+frontend/dist/
+*.tsbuildinfo
+
+# 本地数据库、任务文件与导出
+var/*.db
+var/*.db-*
+var/exports/*
+!var/exports/.gitkeep
+
+# 环境变量、密钥与证书
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+
+# IDE、操作系统与测试产物
+.idea/
+.vscode/
+.DS_Store
+*.log
+.playwright/
+test-results/
+research_tmp/
+
+# 研究缓存、截图、报告交付物与压缩包
+.research/
+.screenshots/
+交付资料/
+*.zip
+
+# 所有本地临床数据及派生数据均不随 Git 分发。
+# 包括 MIMIC 子集/全量 Parquet、mini 包、报告文本、标签、索引和质量清单；
+# 其中可能含患者标识、就诊标识、原始临床文本或受限派生内容。
+dataset/
