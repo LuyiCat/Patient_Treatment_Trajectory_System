@@ -116,3 +116,26 @@ export MIMIC_ED_DIR=/path/to/mimic-iv-ed-2.2/ed
 ```
 
 MIMIC 数据仅限遵守 PhysioNet 数据使用协议和机构授权的本地研究，不得公开传播原始数据、Parquet、数据库或可反推患者的导出。
+
+## 7. MiniDataset 内容与分发状态
+
+本地 `dataset/minidataset/` 从每个实际使用的结构化表按源文件或 Parquet 扫描顺序取前 100 行，不足 100 行的保留全表。共 **70 个表、6,806 行**，每表同时提供 CSV 和 Parquet；另有前 100 份 CXR 报告全文、前 100 个 episode 对应的 100 个时序 CSV、字段字典、术语映射、来源清单和校验值。ZIP 约 776 KiB，其 SHA-256 为：
+
+```text
+9670b697c9cb6261d533742c6dc3bc3a567861da6f2945d93e933425f3ae941c
+```
+
+| 分组 | 表数 | 内容 |
+|---|---:|---|
+| `hosp` | 5 | `patients`、`admissions`、`diagnoses_icd`、`d_icd_diagnoses`、`labevents` |
+| `icu` | 3 | `icustays`、`chartevents`、`outputevents` |
+| `ed` | 6 | `edstays`、`diagnosis`、`medrecon`、`pyxis`、`triage`、`vitalsign` |
+| `standard` | 16 | 住院、ICU、检验、监护、出入量、诊断、ED stays/诊断和患者表的 `clean`/`usable` 派生结果 |
+| `knowledge` | 19 | CXR 元数据、CheXpert/NegBio 标签、报告与 split；ECG 测量、记录和波形—笔记链接；概念注册表；LOINC/RxNorm 等映射 |
+| `test` | 12 | benchmark stays/diagnoses、死亡与表型 listfile、表型标签、episode 索引及统一长表标签 |
+| `mart` | 1 | `mart_patient_summary` 患者级汇总 |
+| `legacy_subset` | 8 | 早期 36 人 MIMIC 测试子集的住院、诊断、检验、ICU、监护和出入量样本；其中 `patients` 为 36 行 |
+
+“前 100 条”**不保证跨表属于同一患者**，因此只适合 schema、加载器、ETL 和接口测试，不是统计代表性队列，也不能直接用于关联患者分析。需要关联闭环时，应在授权环境中使用完整全量层，或按同一组 `subject_id/hadm_id/stay_id` 另行生成关联队列。
+
+**当前 GitHub 仓库是公开仓库，因此实际上传范围仅包括本节说明和已有的可复现构建脚本，不包括上述 CSV、Parquet、报告文本、episode 时序、ZIP、患者级索引或带源路径/哈希的完整清单。** 即使只取 100 行或移除直接姓名，这些记录仍可能包含受限的去标识标识、临床时间、用药、检验、报告和 benchmark episode 信息；改为“私有仓库”本身也不自动满足 PhysioNet 再分发要求。完整 mini 包继续仅保留在本地授权环境，数据使用与共享须遵守 PhysioNet 数据使用协议及机构要求。
